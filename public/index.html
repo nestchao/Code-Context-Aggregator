@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Context Aggregator Web</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #121212; color: #e0e0e0; }
+        .tree-ul { padding-left: 20px; border-left: 1px solid #333; margin-top: 5px;}
+        .tree-li { list-style: none; margin-bottom: 4px; position: relative;}
+        .folder-label { cursor: pointer; color: #60A5FA; font-weight: 500; display: flex; align-items: center;}
+        .file-label { cursor: pointer; color: #D1D5DB; display: flex; align-items: center; padding-left: 18px;}
+        input[type="checkbox"] { accent-color: #3B82F6; margin-right: 8px; transform: scale(1.1); }
+        .toggle-btn { cursor: pointer; width: 18px; text-align: center; display: inline-block; transition: transform 0.2s; font-family: monospace; }
+        .collapsed { display: none; }
+        .rotate-90 { transform: rotate(90deg); }
+    </style>
+</head>
+<body class="p-8 font-sans h-screen flex flex-col">
+
+    <div class="max-w-6xl w-full mx-auto flex gap-6 h-full">
+        <!-- LEFT PANEL: CONFIGURATION -->
+        <div class="w-1/3 bg-[#1e1e1e] p-6 rounded-lg shadow-lg flex flex-col gap-5">
+            <h2 class="text-xl font-bold text-blue-400 border-b border-gray-700 pb-2">1. Configuration</h2>
+            
+            <!-- Project Profile Management -->
+            <div class="bg-[#2d2d2d] p-3 rounded border border-gray-600 mb-2">
+                <label class="block text-xs text-gray-400 mb-1 uppercase font-bold">Project Profiles</label>
+                <div class="flex gap-2 mb-2">
+                    <select id="projectSelect" class="flex-1 bg-[#181818] text-sm p-1 rounded border border-gray-600 outline-none">
+                        <option value="">-- Select Saved Project --</option>
+                    </select>
+                    <button onclick="loadProject()" class="bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded text-xs text-white">Load</button>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="projectName" placeholder="New Project Name..." class="flex-1 bg-[#181818] text-sm p-1 rounded border border-gray-600 outline-none">
+                    <button onclick="saveProject()" class="bg-green-700 hover:bg-green-600 px-3 py-1 rounded text-xs text-white">Save Current</button>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Project Root Path (Absolute Path)</label>
+                <input type="text" id="rootPath" placeholder="C:\projects\my_app" class="w-full bg-[#2d2d2d] text-white p-2 rounded border border-gray-700 outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+                <div class="flex justify-between items-end mb-1">
+                    <label class="text-sm text-gray-400">File Extensions</label>
+                    <div class="flex gap-3">
+                        <button onclick="toggleAllExtensions(true)" class="text-[10px] text-gray-400 hover:text-white uppercase tracking-wider">All</button>
+                        <button onclick="toggleAllExtensions(false)" class="text-[10px] text-gray-400 hover:text-white uppercase tracking-wider">None</button>
+                        <button onclick="detectExtensions()" class="text-xs text-blue-400 hover:underline ml-2">✨ Auto-Detect</button>
+                    </div>
+                </div>
+                <div id="extensionContainer" class="w-full bg-[#2d2d2d] p-3 rounded border border-gray-700 min-h-[50px] flex flex-wrap gap-2">
+                    <p class="text-gray-500 text-xs italic">Click Auto-Detect to see extensions...</p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Global Ignores (Folder names to skip entirely)</label>
+                <input type="text" id="ignores" value="node_modules, .git, venv, __pycache__, dist" class="w-full bg-[#2d2d2d] p-2 rounded border border-gray-700 outline-none">
+            </div>
+
+            <button onclick="scanProject()" class="mt-2 bg-blue-600 hover:bg-blue-500 text-white py-2 px-4 rounded font-bold transition">
+                🔍 Load Visual File Tree
+            </button>
+
+            <hr class="border-gray-700 my-2">
+
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Token Limit per File</label>
+                <input type="number" id="tokenLimit" value="800000" class="w-full bg-[#2d2d2d] p-2 rounded border border-gray-700 outline-none">
+            </div>
+
+            <button onclick="generateContext()" class="bg-green-600 hover:bg-green-500 text-white py-3 px-4 rounded font-bold transition mt-auto">
+                🚀 GENERATE CONTEXT
+            </button>
+        </div>
+
+        <!-- RIGHT PANEL: INTERACTIVE TREE -->
+        <div class="w-2/3 bg-[#1e1e1e] p-6 rounded-lg shadow-lg flex flex-col">
+            <div class="flex justify-between items-center border-b border-gray-700 pb-2 mb-4">
+                <h2 class="text-xl font-bold text-blue-400">2. Select Files to Include</h2>
+                <span class="text-sm text-gray-400 italic">Uncheck a folder to exclude it entirely</span>
+            </div>
+            
+            <div id="treeContainer" class="flex-1 overflow-auto bg-[#181818] p-4 rounded border border-gray-700">
+                <p class="text-gray-500">Enter a path and click "Load Visual File Tree" to see your files here.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CODE_EXTENSIONS = [
+            '.py', '.js', '.ts', '.tsx', '.jsx', '.java', '.kt', '.c', '.cpp', '.h', '.hpp', 
+            '.cs', '.go', '.rb', '.php', '.swift', '.rs', '.m', '.mm', '.sh', '.bat', 
+            '.ps1', '.sql', '.html', '.css', '.scss', '.less', '.xml', '.yaml', '.yml',
+            '.json', '.md', '.dart', '.r', '.lua', '.pl', '.pm', '.t', '.pod', '.gradle'
+        ];
+
+        // Run this on page load to fill the dropdown
+        window.onload = refreshProjectList;
+
+        async function refreshProjectList() {
+            try {
+                const res = await fetch('/api/list-projects');
+                const names = await res.json();
+                const select = document.getElementById('projectSelect');
+                select.innerHTML = '<option value="">-- Select Saved Project --</option>';
+                names.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.innerText = name;
+                    select.appendChild(opt);
+                });
+            } catch (e) { console.error("Failed to list projects"); }
+        }
+
+        async function saveProject() {
+            const name = document.getElementById('projectName').value;
+            if (!name) return alert("Please enter a name for this project profile!");
+
+            const config = {
+                rootPath: document.getElementById('rootPath').value,
+                extensions: Array.from(document.querySelectorAll('.ext-chk:checked')).map(chk => chk.value),
+                selectedFiles: Array.from(document.querySelectorAll('.file-chk:checked')).map(chk => chk.value)
+            };
+
+            try {
+                const res = await fetch('/api/save-project', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectName: name, config })
+                });
+                const data = await res.json();
+                alert(data.message);
+                refreshProjectList(); // Update dropdown
+            } catch (e) { alert("Save failed"); }
+        }
+
+        async function loadProject() {
+            const name = document.getElementById('projectSelect').value;
+            if (!name) return alert("Select a project from the list first!");
+
+            try {
+                const res = await fetch(`/api/load-project/${encodeURIComponent(name)}`);
+                const config = await res.json();
+
+                // 1. Restore Root Path
+                document.getElementById('rootPath').value = config.rootPath;
+                document.getElementById('projectName').value = name; // Update current name field
+
+                // 2. Restore extensions and detect them
+                await detectExtensions(config.extensions);
+
+                // 3. Scan the project to build the tree (DON'T check everything)
+                await scanProject(false);
+
+                // 4. Important: Check only the saved ones and bubble up
+                const fileCheckboxes = document.querySelectorAll('.file-chk');
+                fileCheckboxes.forEach(chk => {
+                    if (config.selectedFiles.includes(chk.value)) {
+                        chk.checked = true;
+                        updateParentCheckboxes(chk);
+                    }
+                });
+                
+                alert(`Project '${name}' loaded!`);
+            } catch (e) {
+                alert("Load failed: " + e.message);
+            }
+        }
+
+        // Helper to ensure that if a file is checked, its parent folders are also checked
+        function updateParentCheckboxes(el) {
+            let parentLi = el.closest('ul').closest('li');
+            while (parentLi) {
+                const parentChk = parentLi.querySelector('.dir-chk');
+                if (parentChk) parentChk.checked = true;
+                parentLi = parentLi.parentElement.closest('li');
+            }
+        }
+
+        function toggleAllExtensions(state) {
+            document.querySelectorAll('.ext-chk').forEach(chk => chk.checked = state);
+        }
+
+        async function detectExtensions(preSelectedExts = null) {
+            const rootPath = document.getElementById('rootPath').value;
+            const ignores = document.getElementById('ignores').value.split(',').map(e => e.trim()).filter(e => e);
+            const container = document.getElementById('extensionContainer');
+
+            if (!rootPath) return alert("Please enter a root path first!");
+
+            try {
+                const res = await fetch('/api/detect-extensions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rootPath, ignores })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                if (data.extensions && data.extensions.length > 0) {
+                    container.innerHTML = '';
+                    data.extensions.forEach(ext => {
+                        let isChecked = false;
+                        if (preSelectedExts) {
+                            isChecked = preSelectedExts.includes(ext);
+                        } else {
+                            isChecked = CODE_EXTENSIONS.includes(ext.toLowerCase());
+                        }
+                        
+                        const label = document.createElement('label');
+                        label.className = `flex items-center bg-[#3d3d3d] px-2 py-1 rounded text-xs cursor-pointer hover:bg-[#4d4d4d] transition ${!isChecked ? 'opacity-60' : ''}`;
+                        label.innerHTML = `<input type="checkbox" ${isChecked ? 'checked' : ''} value="${ext}" class="ext-chk" style="margin-right: 5px; transform: scale(1);"> ${ext}`;
+                        container.appendChild(label);
+                    });
+                } else {
+                    alert("No file extensions found in the given path.");
+                }
+            } catch (err) {
+                alert("Error detecting extensions: " + err.message);
+            }
+        }
+
+        // Updated scanProject to accept a "defaultCheck" argument
+        async function scanProject(defaultCheck = true) {
+            const rootPath = document.getElementById('rootPath').value;
+            const exts = Array.from(document.querySelectorAll('.ext-chk:checked')).map(chk => chk.value.toLowerCase());
+            const ignores = document.getElementById('ignores').value.split(',').map(e => e.trim()).filter(e => e);
+            const container = document.getElementById('treeContainer');
+
+            if(!rootPath) return alert("Please enter a root path!");
+            
+            container.innerHTML = '<p class="text-blue-400">Scanning directory...</p>';
+
+            try {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rootPath, extensions: exts, ignores })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                container.innerHTML = '';
+                container.appendChild(createTreeNodes(data));
+                attachEventListeners();
+
+                // If we are doing a fresh scan, check everything
+                if (defaultCheck) {
+                    document.querySelectorAll('#treeContainer input[type="checkbox"]').forEach(chk => chk.checked = true);
+                }
+            } catch (err) {
+                container.innerHTML = `<p class="text-red-500">Error: ${err.message}</p>`;
+                throw err;
+            }
+        }
+
+        // Recursive function to generate HTML checkboxes
+        function createTreeNodes(node) {
+            const ul = document.createElement('ul');
+            ul.className = "tree-ul";
+
+            node.children.forEach(child => {
+                const li = document.createElement('li');
+                li.className = "tree-li";
+                
+                const isDir = child.type === 'dir';
+                const labelClass = isDir ? "folder-label" : "file-label";
+                const icon = isDir ? "📁" : "📄";
+                const toggle = isDir ? '<span class="toggle-btn">▶</span>' : '';
+                
+                li.innerHTML = `
+                    <div class="flex items-center">
+                        ${toggle}
+                        <label class="${labelClass}">
+                            <input type="checkbox" ${isDir ? 'class="dir-chk"' : 'class="file-chk" value="'+child.path+'"'} /> 
+                            ${icon} ${child.name}
+                        </label>
+                    </div>
+                `;
+
+                if (isDir) {
+                    const childTree = createTreeNodes(child);
+                    childTree.classList.add('collapsed');
+                    li.appendChild(childTree);
+                }
+                ul.appendChild(li);
+            });
+            return ul;
+        }
+
+        // Attach listeners for both checkboxes and toggling
+        function attachEventListeners() {
+            // Checkbox logic: parent checks/unchecks children
+            document.querySelectorAll('.dir-chk').forEach(dirChk => {
+                dirChk.addEventListener('change', function() {
+                    const childCheckboxes = this.closest('li').querySelectorAll('input[type="checkbox"]');
+                    childCheckboxes.forEach(chk => chk.checked = this.checked);
+                });
+            });
+
+            // Toggle logic: collapse/expand folders
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const li = this.closest('li');
+                    const childUl = li.querySelector('ul');
+                    if (childUl) {
+                        childUl.classList.toggle('collapsed');
+                        this.innerText = childUl.classList.contains('collapsed') ? '▶' : '▼';
+                    }
+                });
+            });
+        }
+
+        // Gather all CHECKED files and send to the backend to generate
+        async function generateContext() {
+            // Get absolute paths from the 'value' of all checked file checkboxes
+            const checkedFiles = Array.from(document.querySelectorAll('.file-chk:checked')).map(chk => chk.value);
+            const rootPath = document.getElementById('rootPath').value;
+            const limit = parseInt(document.getElementById('tokenLimit').value) || 800000;
+
+            if (checkedFiles.length === 0) return alert("No files selected!");
+
+            const btn = document.querySelector('.bg-green-600');
+            btn.innerText = "⏳ Processing...";
+            
+            try {
+                const res = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ files: checkedFiles, rootPath, limit })
+                });
+                const data = await res.json();
+                
+                if (data.error) alert("Error: " + data.error);
+                else alert("Success: " + data.message);
+            } catch (err) {
+                alert("Request Failed");
+            } finally {
+                btn.innerText = "🚀 GENERATE CONTEXT";
+            }
+        }
+    </script>
+</body>
+</html>

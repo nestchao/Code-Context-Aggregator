@@ -1,0 +1,8 @@
+code_accumulator/
+├── config.json
+├── package-lock.json
+├── package.json
+├── projects.json
+├── public/
+│   └── index.html
+└── server.js

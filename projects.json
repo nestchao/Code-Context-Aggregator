@@ -1,0 +1,52 @@
+{
+  "code_accumulator": {
+    "rootPath": "C:\\Users\\user\\Desktop\\code_accumulator",
+    "extensions": [
+      ".html",
+      ".js",
+      ".json"
+    ],
+    "selectedFiles": [
+      "C:\\Users\\user\\Desktop\\code_accumulator\\config.json",
+      "C:\\Users\\user\\Desktop\\code_accumulator\\package-lock.json",
+      "C:\\Users\\user\\Desktop\\code_accumulator\\package.json",
+      "C:\\Users\\user\\Desktop\\code_accumulator\\projects.json",
+      "C:\\Users\\user\\Desktop\\code_accumulator\\public\\index.html",
+      "C:\\Users\\user\\Desktop\\code_accumulator\\server.js"
+    ]
+  },
+  "HotspotBypassVPN": {
+    "rootPath": "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN",
+    "extensions": [
+      ".json",
+      ".kt",
+      ".py",
+      ".xml"
+    ],
+    "selectedFiles": [
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\AndroidManifest.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\BootReceiver.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\DebugUtils.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\Dnscache.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\HostService.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\MainActivity.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\MyVpnService.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\Myvpnserviceoptimized.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\Myvpnservicetun2socks.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\ProxyServer.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\java\\com\\example\\hotspot_bypass_vpn\\WiFiDirectBroadcastReceiver.kt",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\drawable\\ic_launcher_background.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\drawable\\ic_launcher_foreground.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\layout\\activity_main.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher_round.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\values\\colors.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\values\\strings.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\values\\themes.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\values-night\\themes.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\xml\\backup_rules.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\app\\src\\main\\res\\xml\\data_extraction_rules.xml",
+      "C:\\Users\\user\\AndroidStudioProjects\\HotspotBypassVPN\\HotspotBypassVPN\\laptop_proxy\\main.py"
+    ]
+  }
+}
